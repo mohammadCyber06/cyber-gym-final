@@ -365,6 +365,57 @@ describe('B07 transaction fault', () => {
   });
 });
 
+describe('B08 transaction fault during account creation', () => {
+  it('leaves no auth user, profile, member, period or cash when a later write fails', () => {
+    const before = counts();
+    const number = `CG-T${run}F`;
+    const email = `fault-${run.toLowerCase()}@cyber.demo`;
+    const data = JSON.stringify({ ...newMember('F'), email, member_number: number });
+    // Test only, inside one rolled-back transaction: the insert stands in for the Auth server so that
+    // the real provisioning trigger runs. The application never inserts into auth.users.
+    const signUp = `
+      r := public.reserve_member(gen_random_uuid(), '${data}'::jsonb);
+      insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data)
+      values ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', '${email}',
+              jsonb_build_object('reservation', r ->> 'token'));`;
+    const out = runRolledBack(`
+      select set_config('request.jwt.claims', json_build_object('sub', (select user_id from public.profiles where role = 'reception' limit 1), 'role', 'authenticated')::text, true);
+      do $c$
+      declare r jsonb; v_id uuid := gen_random_uuid(); msg text := 'no error';
+      begin
+        begin
+          ${signUp}
+          if not exists (select 1 from public.members where auth_user_id = v_id and member_number = '${number}') then
+            raise exception 'control created nothing';
+          end if;
+          raise exception 'control_ok';
+        exception when others then msg := sqlerrm;
+        end;
+        if msg <> 'control_ok' then raise exception 'control failed: %', msg; end if;
+      end $c$;
+      create function private.zz_fault() returns trigger language plpgsql as $f$ begin raise exception 'injected_fault'; end $f$;
+      create trigger zz_fault before insert on public.allocations for each row execute function private.zz_fault();
+      do $t$
+      declare r jsonb; v_id uuid := gen_random_uuid(); msg text := 'no error';
+      begin
+        begin
+          ${signUp}
+        exception when others then msg := sqlerrm;
+        end;
+        if msg <> 'injected_fault' then raise exception 'unexpected: %', msg; end if;
+        if exists (select 1 from auth.users where id = v_id)
+           or exists (select 1 from public.profiles where user_id = v_id)
+           or exists (select 1 from public.members where member_number = '${number}') then
+          raise exception 'partial write survived';
+        end if;
+      end $t$;
+    `);
+    expect(out).not.toContain('partial write');
+    expect(counts()).toEqual(before);
+    expect(query(`select count(*)::int as n from pg_trigger where tgname = 'zz_fault'`)).toEqual([{ n: 0 }]);
+  });
+});
+
 describe('C06 weekly plan saves', () => {
   it('saves one day or all seven atomically with per-day versions', async () => {
     const machines = (await staff.from('machines').select('id, number')).data!;

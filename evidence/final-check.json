@@ -1,0 +1,44 @@
+{
+  "origin": "https://app.cyber-gym-moh.workers.dev",
+  "baseline": {
+    "date": "10 Jan 2027",
+    "simulationBadge": 1,
+    "activeExpiringExpiredCashCents": [
+      6,
+      2,
+      2,
+      13000
+    ],
+    "debtLine": "Total outstanding debt: 25 JOD",
+    "expiring": [
+      "CG-1003",
+      "CG-1001"
+    ]
+  },
+  "real": {
+    "date": "30 Dec 2026",
+    "simulationBadge": 0,
+    "activeExpiringExpiredCashCents": [
+      3,
+      1,
+      1,
+      9000
+    ],
+    "debtLine": "Total outstanding debt: 25 JOD",
+    "expiring": [
+      "CG-1002"
+    ]
+  },
+  "records": {
+    "members": 8,
+    "periods": 8,
+    "profiles": 3,
+    "receipts": 8,
+    "users": 3
+  },
+  "testDate": [
+    {
+      "test_date": null
+    }
+  ]
+}
