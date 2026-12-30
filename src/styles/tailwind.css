@@ -1,0 +1,6 @@
+/* Theme and utilities only: no preflight, so V5 base styles stay exactly as designed. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+/* V5 class names that collide with utility names */
+@source not inline('overline');

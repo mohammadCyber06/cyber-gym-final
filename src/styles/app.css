@@ -1,0 +1,416 @@
+/* Approved additions on top of the ported V5 stylesheet: language toggle, 44px targets,
+   full RTL, real loading and error states, and the member-hero correction. */
+
+/* ---------- touch targets (V5 controls of 34-43px are enlarged) ---------- */
+.btn,
+.panel-head .btn,
+.machine-foot .btn,
+.chip,
+.nav-link,
+.role-switch a,
+.field input:not([type='checkbox']),
+.field select,
+.controls select,
+summary {
+  min-height: 44px;
+}
+.icon-btn,
+.topbar .theme-toggle,
+.topbar .top-right .icon-btn,
+.member-header .icon-btn,
+.member-avatar-link,
+.clear-search {
+  min-width: 44px;
+  min-height: 44px;
+}
+.member-header .icon-btn {
+  width: 44px;
+  height: 44px;
+}
+.member-avatar-link {
+  display: grid;
+  place-items: center;
+}
+.table-action,
+.back-link,
+.payment-line,
+.section-title a,
+.hero-link {
+  min-height: 44px;
+  align-items: center;
+}
+.table-action,
+.back-link,
+.section-title a,
+.hero-link {
+  display: inline-flex;
+  gap: 6px;
+}
+.clear-search {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+}
+.check-row input,
+.assign-item input {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.member-header {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+/* ---------- layout safety: grid children may shrink, wide tables scroll in their own box ---------- */
+.workspace,
+.main-content,
+.panel,
+.renew-grid > *,
+.detail-grid > *,
+.overview-grid > *,
+.machine-detail-grid > * {
+  min-width: 0;
+}
+/* keeps absolutely positioned cell contents inside the scrolling box */
+.table-scroll {
+  position: relative;
+}
+.sidebar {
+  height: 100dvh;
+  overflow-y: auto;
+}
+.scrim {
+  display: none;
+}
+@media (max-width: 800px) {
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: #0008;
+    border: 0;
+  }
+}
+@media (max-width: 480px) {
+  .topbar .breadcrumb,
+  .topbar .admin-avatar {
+    display: none;
+  }
+  .week-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ---------- topbar date (read only) ---------- */
+.demo-date {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 3px;
+}
+.demo-date b {
+  white-space: nowrap;
+}
+.sim-badge {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: #ffedc6;
+  color: #714b12;
+  white-space: nowrap;
+}
+
+/* ---------- language toggle ---------- */
+.lang-toggle {
+  font-weight: 800;
+  font-size: 13px;
+  flex: none;
+}
+.lang-toggle.theme-wide {
+  padding: 9px 13px;
+}
+.public-header .lang-toggle {
+  color: #edf7e9;
+  background: #ffffff0d;
+  border-color: #ffffff23;
+}
+.login-tools {
+  gap: 8px;
+}
+
+/* ---------- loading, errors, offline ---------- */
+.skeleton {
+  display: grid;
+  gap: 12px;
+  padding: 8px 0;
+}
+.skeleton span {
+  height: 54px;
+  border-radius: 12px;
+  opacity: 0.5;
+  background: linear-gradient(90deg, var(--line), transparent, var(--line));
+  background-size: 200% 100%;
+  animation: skeleton 1.2s linear infinite;
+}
+@keyframes skeleton {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton span {
+    animation: none;
+  }
+}
+.field small.field-error,
+.owed,
+.test-label {
+  color: #b4483b;
+  font-weight: 700;
+}
+:root[data-theme='dark'] .field small.field-error,
+:root[data-theme='dark'] .owed {
+  color: #ff9d8f;
+}
+.clear {
+  color: var(--accent-text);
+}
+body[data-section='member'] #offline {
+  bottom: calc(var(--member-nav-h) + env(safe-area-inset-bottom));
+}
+
+/* ---------- balance, debt, profile ---------- */
+.settle-balance {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+}
+.settle-balance b {
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+}
+.profile-stats > div .btn {
+  margin-top: 10px;
+}
+.override-note {
+  display: block;
+  color: var(--muted);
+  white-space: normal;
+}
+.debt-block {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  justify-items: start;
+}
+.debt-block > .notice,
+.debt-block > .field {
+  justify-self: stretch;
+}
+
+/* ---------- weekly editor ---------- */
+.week-tabs button {
+  position: relative;
+}
+.unsaved-dot {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f2a93b;
+}
+.unsaved-note {
+  color: #9a610c;
+  font-size: 12px;
+  font-weight: 700;
+}
+:root[data-theme='dark'] .unsaved-note {
+  color: #f5c069;
+}
+.week-tabs button small.today-mark {
+  font-weight: 800;
+  text-decoration: underline;
+}
+.member-week-tabs button.is-today:not(.selected) {
+  border-color: var(--accent-text);
+}
+.workout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 14px;
+}
+.workout-actions .btn {
+  white-space: normal;
+}
+
+/* ---------- machine guidance and QR cards ---------- */
+.before-list,
+.how-list {
+  display: grid;
+  gap: 7px;
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+  line-height: 1.6;
+}
+.zone {
+  font-size: 12px;
+  color: var(--muted);
+}
+.source-link {
+  margin-top: 8px;
+}
+.qr-card canvas {
+  width: 160px !important;
+  height: auto !important;
+}
+.qr-origin {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.test-label {
+  letter-spacing: 0.08em;
+  font-size: 12px;
+}
+.qr-link {
+  display: block;
+  min-height: 44px;
+}
+@media print {
+  .scrim,
+  .lang-toggle,
+  .toast {
+    display: none !important;
+  }
+  .qr-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6mm;
+  }
+  .qr-grid:has(> :only-child) {
+    grid-template-columns: minmax(0, 90mm);
+    justify-content: center;
+  }
+  .qr-card {
+    padding: 4mm;
+  }
+  .qr-card canvas {
+    width: 40mm !important;
+    height: 40mm !important;
+  }
+  .qr-card .machine-photo {
+    width: 24mm;
+  }
+}
+
+/* ---------- Arabic and right-to-left ---------- */
+:root[lang='ar'] body,
+:root[lang='ar'] :is(input, button, select, textarea, h1, h2, h3) {
+  font-family: Tahoma, 'Segoe UI', Arial, sans-serif;
+}
+[dir='rtl'] *:not(.brand, .brand *, .entry-brand, .entry-brand *) {
+  letter-spacing: normal !important;
+}
+[dir='rtl'] em {
+  font-style: normal;
+}
+[dir='rtl'] .member-hero h1 {
+  font-style: normal;
+  transform: none;
+  text-transform: none;
+  line-height: 1.25;
+}
+[dir='rtl'] .dir-icon {
+  transform: scaleX(-1);
+}
+/* The athlete stands on the right of the photo, which is never flipped, so hero text stays
+   over the dark left side and only the words run right to left. */
+[dir='rtl'] :is(.member-hero, .dashboard-hero, .login-visual, .login-member-banner) {
+  direction: ltr;
+}
+[dir='rtl'] :is(.member-hero-content, .dashboard-hero .hero-copy, .dashboard-hero .hero-date, .login-copy, .login-member-banner > div) {
+  direction: rtl;
+  text-align: right;
+}
+@media (max-width: 800px) {
+  [dir='rtl'] .sidebar {
+    inset: 0 0 0 auto;
+    transform: translateX(101%);
+  }
+  [dir='rtl'] .sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+/* long Arabic dates: stack the old and new periods on the narrowest phones */
+@media (max-width: 400px) {
+  .timeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timeline-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+  [dir='rtl'] .timeline-arrow {
+    transform: rotate(-90deg);
+  }
+}
+
+/* the tallest month's bar reaches its value label: keep the label readable on the lime */
+.chart-column.peak .bar-track b,
+:root[data-theme='dark'] .chart-column.peak .bar-track b {
+  color: #162116;
+}
+
+/* member hero: V5 height is the minimum; the card grows when the words or 44px link need it */
+.cyber-hero {
+  height: auto;
+  min-height: 246px;
+}
+@media (max-width: 599px) {
+  .cyber-hero {
+    height: auto;
+    min-height: 190px;
+  }
+  [dir='rtl'] .member-hero h1 {
+    font-size: 32px;
+  }
+}
+
+/* member header: keep the lockup and four 44px controls on one row down to 360px */
+@media (max-width: 380px) {
+  .member-header {
+    padding: 10px 12px;
+  }
+  .member-header .member-header-actions {
+    gap: 4px !important;
+  }
+  .member-header .brand {
+    font-size: 18px;
+    gap: 6px;
+  }
+  .member-header .brand-icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+/* at 320px the controls wrap, so let the header scroll away instead of covering a short screen */
+@media (max-width: 340px) {
+  .member-header {
+    position: relative;
+  }
+}
