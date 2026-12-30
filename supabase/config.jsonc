@@ -1,0 +1,24 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "cyber-gym-final",
+
+  // Only manager-approved Auth settings are declared here (docs/SPEC.md S02).
+  // "supabase config push" changes declared properties only and leaves all others as they are.
+  // Push only after the migrations that create the hook function and the auth.users trigger.
+  "auth": {
+    // Signup stays enabled because reception-created accounts use it; the hook and trigger reject every other request.
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 8,
+    "email": {
+      // Members sign in immediately, without a confirmation email.
+      "enable_confirmations": false
+    },
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/private/before_user_created"
+      }
+    }
+  }
+}

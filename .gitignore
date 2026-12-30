@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.playwright/
+playwright-report/
+test-results/
+.wrangler/
+supabase/.temp/
+*.local
+local-test-credentials.*
+credentials.local.*
+run.txt
+*.log

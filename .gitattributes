@@ -1,0 +1,5 @@
+# Keep the locked inputs byte-identical on Windows (core.autocrlf=true would convert line endings).
+docs/** -text
+design-reference/** -text
+RUN_PROMPT.md -text
+README-PRE-LOCK.md -text

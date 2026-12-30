@@ -1,0 +1,64 @@
+/* Run: node test.js. Tests the frontend's business logic and route templates. */
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),L=require('./logic'),QR=require('./qr');
+const member={periods:[{start:'2026-12-17',end:'2027-01-15',pkg:'p30',price:35}]};
+const renewal=L.renewal(member,L.packages[0],'2027-01-10');
+assert.equal(renewal.start,'2027-01-16');
+assert.equal(renewal.end,'2027-02-14');
+assert.equal(L.summarize(member,'2027-01-15').remaining,1);
+assert.equal(L.summarize(member,'2027-01-16').status,'expired');
+assert.equal(L.summarize({periods:[...member.periods,renewal]},'2027-01-10').remaining,36);
+const expired=L.renewal(member,L.packages[0],'2027-01-20','2027-01-23');
+assert.equal(expired.start,'2027-01-23');assert.equal(expired.end,'2027-02-21');
+assert.equal(L.summarize({periods:[expired]},'2027-01-20').status,'scheduled');
+assert.equal(L.collected([{date:'2027-01-10',amount:20},{date:'2026-12-31',amount:35},{date:'2027-01-09',amount:10}], '2027-01-10'),30);
+assert.equal(QR.encode('http://localhost:8080/#/machine/M01').length,37);
+const app={innerHTML:''},offline={hidden:false},modal={innerHTML:''};
+const storage=new Map();
+const doc={documentElement:{dataset:{}},body:{dataset:{}},querySelector:s=>({'#app':app,'#offline':offline,'#modal':modal}[s]||null),querySelectorAll:()=>[],addEventListener:()=>{}};
+const ctx=vm.createContext({GymLogic:L,GymQR:QR,document:doc,window:{addEventListener:()=>{},scrollTo:()=>{}},location:{hash:'#/login/staff',href:'http://localhost:8080/#/login/staff',protocol:'http:'},navigator:{onLine:true},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},sessionStorage:{getItem:()=>null,setItem:()=>{}},URL,Intl,Date,console});
+vm.runInContext(fs.readFileSync(__dirname+'/app.js','utf8'),ctx);
+function test(expr,expected){const html=vm.runInContext(expr,ctx);assert.equal(typeof html,'string');assert.ok(html.includes(expected),expr+' expected '+expected)}
+test("loginPage('staff')",'Reception');test("loginPage('member')",'Rana');
+test('dashboard()','Received revenue');test('memberList()','All members');
+test('memberForm()','Initial subscription');test("memberForm('CG-1001')",'Edit member');
+test("memberProfile(getM('CG-1001'))",'Payment history');
+test("renewalPage('CG-1001')",'Renew subscription');test('machineList()','Equipment library');
+test('machineForm()','Machine photo');test("machineDetail(getMachine('M01'),true)",'Video demonstration');
+test('qrPage()','data-qr');test("workoutPage('CG-1001')",'Member preview');
+test("memberSubscription(getM('CG-1001'))",'LAST VALID DAY');
+test("memberWorkout(getM('CG-1001'))",'Chest press');test('memberGuide()','Search /');
+test("memberProfileSelf(getM('CG-1001'))",'My profile');
+test("machineDetail(getMachine('M01'))",'Before you start');
+vm.runInContext("session={role:'member',id:'CG-1001'};location.hash='#/staff/members/CG-1002';render()",ctx);
+assert(!app.innerHTML.includes('Omar Haddad'));
+
+// V3: mode switching is isolated by role and does not rebuild the current page.
+assert.equal(doc.documentElement.dataset.theme,'dark');
+vm.runInContext("toggleTheme()",ctx);
+assert.equal(doc.documentElement.dataset.theme,'light');
+assert.equal(JSON.parse(storage.get('cyber-gym-theme-v3')).member,'light');
+vm.runInContext("applyTheme('staff');toggleTheme()",ctx);
+assert.equal(doc.documentElement.dataset.theme,'dark');
+assert.equal(JSON.parse(storage.get('cyber-gym-theme-v3')).staff,'dark');
+vm.runInContext("applyTheme('member')",ctx);
+assert.equal(doc.documentElement.dataset.theme,'light');
+assert.ok(vm.runInContext("memberShell('', 'subscription',getM('CG-1001'))",ctx).includes('data-theme-toggle'));
+assert.ok(vm.runInContext("staffShell('','dashboard')",ctx).includes('data-theme-toggle'));
+const dial=vm.runInContext("memberDial(summary(getM('CG-1001')))",ctx);
+assert.equal((dial.match(/class="dial-tick filled"/g)||[]).length,10);
+const expiredDial=vm.runInContext("memberDial(summary(getM('CG-1002')))",ctx);
+assert.equal((expiredDial.match(/class="dial-tick filled"/g)||[]).length,0);
+const renewedDial=vm.runInContext("memberDial(L.summarize({...getM('CG-1001'),periods:[...getM('CG-1001').periods,L.renewal(getM('CG-1001'),L.packages[0],db.today)]}, db.today))",ctx);
+assert.equal((renewedDial.match(/class="dial-tick filled"/g)||[]).length,29);
+assert.ok(renewedDial.includes('36 days left'));
+console.log('All business-rule, route-template, theme, membership-dial and QR shape tests passed.');
+
+const weekly=vm.runInContext("weekPlan('CG-1001')",ctx);assert.equal(weekly.Monday.length,3);assert.equal(weekly.Tuesday.length,0);
+vm.runInContext("db.weekPlans={'CG-1001':{Monday:['M01'],Wednesday:['M03']}}",ctx);
+const weeklyHtml=vm.runInContext("memberWorkout(getM('CG-1001'))",ctx);assert.ok(weeklyHtml.includes('Wednesday'));assert.ok(weeklyHtml.includes('Rest day'));assert.equal(vm.runInContext("weekPlan('CG-1001').Wednesday[0]",ctx),'M03');assert.equal(vm.runInContext("weekPlan('CG-1002').Wednesday.length",ctx),0);console.log('Weekly schedule migration and member-specific rendering passed.');
+vm.runInContext("db.today='2027-01-11';db.weekPlans['CG-1001']={Monday:['M01'],Tuesday:['M02'],Wednesday:['M03'],Thursday:['M04']}",ctx);
+assert.equal(vm.runInContext('todayWeekday()',ctx),'Monday');
+assert.ok(vm.runInContext("memberDayContent(weekPlan('CG-1001'),'Tuesday')",ctx).includes('Lat pulldown'));
+assert.ok(vm.runInContext("memberWorkout(getM('CG-1001'))",ctx).includes('data-member-day="Thursday"'));
+assert.ok(vm.runInContext("memberSubscription(getM('CG-1001'))",ctx).includes('Today’s workout · Monday'));
+console.log('V5 weekday and member navigation templates passed.');
