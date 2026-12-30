@@ -15,7 +15,7 @@
     "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test",
     "seed": "tsx scripts/seed.ts",
-    "test-date": "tsx scripts/test-date.ts"
+    "test-date": "tsx scripts/seed.ts test-date"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",
@@ -29,6 +29,7 @@
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.12",
+    "@types/pngjs": "6.0.5",
     "@types/qrcode": "1.5.6",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

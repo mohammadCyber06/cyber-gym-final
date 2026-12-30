@@ -310,7 +310,14 @@ async function restore(file: string) {
     check(await db.auth.admin.deleteUser(u.id), 'delete test user');
     users++;
   }
-  console.log(`restored: ${removed} test rows and ${users} test users removed`);
+  // uploads made by tests: anything under machines/ that no machine points to
+  const used = new Set((await readAll('machines')).map((m) => String(m.image_path)));
+  const bucket = db.storage.from('machine-images');
+  const unused = check(await bucket.list('machines', { limit: 1000 }), 'list uploads')
+    .map((o) => `machines/${o.name}`)
+    .filter((path) => !used.has(path));
+  if (unused.length) check(await bucket.remove(unused), 'remove test uploads');
+  console.log(`restored: ${removed} test rows, ${users} test users and ${unused.length} test uploads removed`);
 }
 
 async function main() {

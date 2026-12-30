@@ -89,7 +89,10 @@ function NewMemberForm({ members, packages }: { members: Member[]; packages: Pac
     if (pending) return;
     setProblem(null);
     if (!validate()) return;
-    if (!q?.ok) return setProblem(q?.key ?? 'err.failed');
+    if (!q?.ok) {
+      if (q) return setProblem(q.key);
+      return setProblem(quote.error ? 'err.offline' : null); // still previewing
+    }
     if (!amountValid) return setProblem('err.invalid_amount');
     if (!navigator.onLine) return setProblem('err.offline');
     setPending(true);
@@ -220,7 +223,7 @@ function NewMemberForm({ members, packages }: { members: Member[]; packages: Pac
           {problem && (problem === 'err.invalid_amount' && price !== null ? t('err.range', { price: money(price) }) : t(problem))}
         </div>
         <div className="form-footer">
-          <button className="btn primary" type="submit" disabled={pending}>
+          <button className="btn primary" type="submit" disabled={pending || (!q && !quote.error)}>
             <Icon name="check" />
             {t(pending ? 'form.creating' : 'form.create')}
           </button>
@@ -279,7 +282,7 @@ function EditForm({ member, reload }: { member: Member; reload: () => Promise<vo
             <input name="member_number" dir="ltr" readOnly value={member.member_number} />
           </Field>
           <Field label={t('form.loginEmail')} help={member.login_email ? t('form.loginEmailHelp') : t('form.noLogin')}>
-            <input name="login_email" dir="ltr" readOnly value={member.login_email ?? ''} />
+            <input name="login_email" dir="ltr" readOnly data-private="email" value={member.login_email ?? ''} />
           </Field>
           <Field label={t('form.contactEmail')} help={t('form.contactEmailHelp')}>
             <input name="contact_email" type="email" dir="ltr" required value={email} onChange={(e) => setEmail(e.target.value)} />

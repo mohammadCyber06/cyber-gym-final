@@ -414,3 +414,23 @@ body[data-section='member'] #offline {
     position: relative;
   }
 }
+
+/* V5 applies the cursor glow unconditionally; no glow for reduced motion or touch-first screens */
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  body[data-section='staff'].cursor-lit::after {
+    display: none !important;
+  }
+}
+
+/* 44px touch target for the search boxes (V5 was 39-41px) */
+.search input {
+  min-height: 44px;
+}
+
+/* wide member hero (landscape phone, tablet, desktop): the card is wider than the photo,
+   so anchor near the top to keep the athlete's face in view */
+@media (min-width: 600px) {
+  .member-hero .hero-athlete {
+    background-position: 64% 4%;
+  }
+}
