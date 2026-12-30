@@ -28,11 +28,14 @@ function serviceWorker(): Plugin {
       const hash = createHash('sha256');
       for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)));
       const template = readFileSync('scripts/sw-template.js', 'utf8');
+      hash.update(template);
+      // the host redirects /index.html to /, and a redirected response cannot answer a navigation
+      const shell = files.map((f) => (f === '/index.html' ? '/' : f));
       this.fs.writeFile(
         join(outDir, 'sw.js'),
         template
           .replace('__VERSION__', hash.digest('hex').slice(0, 12))
-          .replace('__SHELL__', JSON.stringify(files)),
+          .replace('__SHELL__', JSON.stringify(shell)),
       );
     },
   };

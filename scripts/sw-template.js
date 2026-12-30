@@ -44,7 +44,7 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
-    e.respondWith(fetch(request).catch(() => caches.match('/index.html')));
+    e.respondWith(fetch(request).catch(() => caches.match('/')));
     return;
   }
   if (!SHELL.includes(url.pathname)) return;

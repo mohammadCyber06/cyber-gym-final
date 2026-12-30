@@ -19,6 +19,13 @@ test('A02 expiring members are first on the dashboard, nearest first, without sc
       const box = (await rows.nth(i).boundingBox())!;
       expect(box.y + box.height, `row ${i} inside ${viewport.height}`).toBeLessThanOrEqual(viewport.height);
     }
+    // the Renew shortcuts are not cut off inside the panel
+    for (const width of [viewport.width, 1280, 1180]) {
+      await page.setViewportSize({ width, height: viewport.height });
+      const over = await page.locator('.expiring-panel .table-scroll').evaluate((e) => e.scrollWidth - e.clientWidth);
+      expect(over, `expiring list overflow at ${width}`).toBeLessThanOrEqual(1);
+    }
+    await page.setViewportSize(viewport);
     await shot(page, 'dashboard-baseline');
     await page.screenshot({ path: `evidence/screens/dashboard-first-view_${viewport.width}x${viewport.height}.png` });
   }
